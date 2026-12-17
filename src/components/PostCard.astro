@@ -1,0 +1,57 @@
+---
+import type { BlogPost } from '../utils/posts';
+import { estimateReadingTime, formatDate, formatISODate } from '../utils/posts';
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+const readingTime = estimateReadingTime(post.body);
+const postUrl = `/posts/${post.id}/`;
+---
+
+<article class="post-card">
+  <div class="post-card-meta">
+    <time datetime={formatISODate(post.data.pubDate)}>
+      {formatDate(post.data.pubDate)}
+    </time>
+    <span aria-hidden="true">·</span>
+    <span>{readingTime}</span>
+    {
+      post.data.category && (
+        <span class="category-badge">{post.data.category}</span>
+      )
+    }
+  </div>
+
+  <h3 class="post-card-title">
+    <a href={postUrl}>{post.data.title}</a>
+  </h3>
+
+  <p class="post-card-excerpt">{post.data.description}</p>
+
+  <div class="post-card-footer">
+    <div class="tag-row">
+      {post.data.tags.slice(0, 4).map((tag) => <span class="tag">#{tag}</span>)}
+    </div>
+
+    <div class="post-card-links">
+      {
+        post.data.docsUrl && (
+          <a
+            href={post.data.docsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: var(--teal);"
+          >
+            {post.data.docsLabel || 'Docs'} ↗
+          </a>
+        )
+      }
+      <a href={postUrl} class="read-more">
+        Read article <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</article>

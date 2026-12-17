@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { LEGACY_DEMOS } from '../../../data/site';
+---
+
+<BaseLayout
+  title="Code Snippets"
+  description="Small proofs of concept, utilities, and interactive demos from Thinking I.T."
+>
+  <section class="page-intro">
+    <div class="container">
+      <p class="masthead-kicker">Help Drawer</p>
+      <h1 class="page-title">Code Snippets &amp; Demos</h1>
+      <p class="page-desc">
+        Small proofs of concept and interactive experiments preserved from the
+        original Thinking I.T. drawer.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="demo-list">
+        {
+          LEGACY_DEMOS.map((demo) => (
+            <a href={demo.href} class="demo-item">
+              <div class="demo-item-head">
+                <span class="demo-item-title">{demo.name} →</span>
+                <span class="tag">{demo.tag}</span>
+              </div>
+              <p class="demo-item-desc">{demo.description}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

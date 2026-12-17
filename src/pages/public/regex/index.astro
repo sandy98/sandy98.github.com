@@ -1,0 +1,303 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Regexp Test"
+  description="Minimal interactive JavaScript regular expression tester with PGN and chess move examples."
+>
+  <section class="page-intro">
+    <div class="container">
+      <a href="/public/code_snippets/" class="breadcrumb">← Back to Code Snippets</a>
+      <h1 class="page-title">Minimal Regular Expressions Test</h1>
+      <p class="page-desc">
+        Interactive JavaScript regex sandbox preserved from the original blog,
+        updated with live capture-group inspection and chess / PGN presets.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="reading-container">
+        <div class="regex-card">
+          <div class="regex-field">
+            <label for="regex-text" class="regex-label">Regular Expression Pattern</label>
+            <input
+              type="text"
+              id="regex-text"
+              class="regex-input font-mono"
+              placeholder="e.g. \b(\w+)\s+\1(?=\b)"
+              spellcheck="false"
+            />
+          </div>
+
+          <div class="regex-flags" role="group" aria-label="Regular expression flags">
+            <label class="flag-check">
+              <input type="checkbox" id="chk-global" />
+              <span>Global (<code>g</code>)</span>
+            </label>
+            <label class="flag-check">
+              <input type="checkbox" id="chk-insensitive" />
+              <span>Case Insensitive (<code>i</code>)</span>
+            </label>
+            <label class="flag-check">
+              <input type="checkbox" id="chk-multiline" />
+              <span>Multiline (<code>m</code>)</span>
+            </label>
+          </div>
+
+          <div class="regex-field">
+            <label for="string-text" class="regex-label">String to Match</label>
+            <textarea
+              id="string-text"
+              class="regex-textarea font-mono"
+              rows="3"
+              placeholder="Try typing Nf3 with the Chess move preset..."
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <div class="regex-presets">
+            <label for="cboExamples" class="regex-label" style="margin: 0;">Example patterns:</label>
+            <select id="cboExamples" class="regex-select">
+              <option value="">Choose an example…</option>
+              <option value="\b(\w+)\s+\1(?=\b)">Repeated word</option>
+              <option value='^\s*\[\s*(.+?)\s+"(.+?)"\s*\]\s*$'>PGN Tagline</option>
+              <option value="(?:(^0-0-0|^O-O-O)|(^0-0|^O-O)|(?:^([a-h])(?:([1-8])|(?:x([a-h][1-8])))(?:=?([NBRQ]))?)|(?:^([NBRQK])([a-h])?([1-8])?(x)?([a-h][1-8])))(?:(\+)|(#)|(\+\+))?$">
+                Chess move (SAN)
+              </option>
+            </select>
+          </div>
+
+          <div class="regex-results-wrap">
+            <div class="regex-results-header">Results</div>
+            <div id="result" class="regex-results" aria-live="polite">
+              <span class="badge badge-miss">NO MATCH</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="prose" style="margin-top: 2.5rem;">
+          <h2>How to read the results</h2>
+          <p>
+            The full match appears in a <strong style="color: var(--teal);">teal badge</strong>.
+            Captured subgroups appear in <strong style="color: #2f7d4a;">green badges</strong>,
+            and unmatched optional groups show as <strong style="color: var(--accent);">Null</strong>.
+            Try selecting the <em>Chess move (SAN)</em> preset and entering <code>Nf3</code> or <code>exd5+</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .regex-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding: 1.5rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .regex-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .regex-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+
+  .regex-input,
+  .regex-textarea,
+  .regex-select {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.9rem;
+  }
+
+  .regex-textarea {
+    resize: vertical;
+  }
+
+  .regex-flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 1.4rem;
+  }
+
+  .flag-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+
+  .regex-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .regex-presets .regex-select {
+    width: auto;
+    min-width: 220px;
+  }
+
+  .regex-results-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .regex-results-header {
+    padding: 0.5rem 0.9rem;
+    background: var(--bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .regex-results {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding: 1rem 0.9rem;
+    min-height: 3.4rem;
+    align-items: center;
+    background: var(--bg);
+  }
+
+  :global(.badge) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.58rem;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  :global(.badge-main) {
+    background: var(--teal-soft);
+    color: var(--teal);
+  }
+
+  :global(.badge-group) {
+    background: hsla(142, 48%, 36%, 0.14);
+    color: #2f7d4a;
+  }
+
+  :global([data-theme='dark'] .badge-group) {
+    color: #6fd392;
+  }
+
+  :global(.badge-miss) {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  const regexInput = document.getElementById('regex-text') as HTMLInputElement | null;
+  const stringInput = document.getElementById('string-text') as HTMLTextAreaElement | null;
+  const chkGlobal = document.getElementById('chk-global') as HTMLInputElement | null;
+  const chkInsensitive = document.getElementById('chk-insensitive') as HTMLInputElement | null;
+  const chkMultiline = document.getElementById('chk-multiline') as HTMLInputElement | null;
+  const presets = document.getElementById('cboExamples') as HTMLSelectElement | null;
+  const resultEl = document.getElementById('result');
+
+  const sampleStrings: Record<string, string> = {
+    '\\b(\\w+)\\s+\\1(?=\\b)': 'This is is a repeated word test.',
+    '^\\s*\\[\\s*(.+?)\\s+"(.+?)"\\s*\\]\\s*$': '[Event "FIDE World Championship"]',
+  };
+
+  function renderBadges(items: Array<{ cls: string; text: string }>) {
+    if (!resultEl) return;
+    resultEl.replaceChildren(
+      ...items.map((item) => {
+        const span = document.createElement('span');
+        span.className = `badge ${item.cls}`;
+        span.textContent = item.text;
+        return span;
+      })
+    );
+  }
+
+  function evaluate() {
+    if (!regexInput || !stringInput) return;
+    const pattern = regexInput.value;
+    if (!pattern) {
+      renderBadges([{ cls: 'badge-miss', text: 'NO MATCH' }]);
+      return;
+    }
+
+    let flags = '';
+    if (chkGlobal?.checked) flags += 'g';
+    if (chkInsensitive?.checked) flags += 'i';
+    if (chkMultiline?.checked) flags += 'm';
+
+    try {
+      const re = new RegExp(pattern, flags);
+      const match = stringInput.value.match(re);
+      if (!match) {
+        renderBadges([{ cls: 'badge-miss', text: 'NO MATCH' }]);
+        return;
+      }
+
+      const badges: Array<{ cls: string; text: string }> = [
+        { cls: 'badge-main', text: match[0] },
+      ];
+      for (let i = 1; i < match.length; i++) {
+        if (typeof match[i] !== 'string') {
+          badges.push({ cls: 'badge-miss', text: 'Null' });
+        } else {
+          badges.push({
+            cls: chkGlobal?.checked ? 'badge-main' : 'badge-group',
+            text: match[i],
+          });
+        }
+      }
+      renderBadges(badges);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Invalid pattern';
+      renderBadges([{ cls: 'badge-miss', text: `Error: ${msg}` }]);
+    }
+  }
+
+  [regexInput, stringInput].forEach((el) =>
+    el?.addEventListener('input', evaluate)
+  );
+  [chkGlobal, chkInsensitive, chkMultiline].forEach((el) =>
+    el?.addEventListener('change', evaluate)
+  );
+
+  presets?.addEventListener('change', () => {
+    if (!regexInput || !stringInput || !presets.value) return;
+    regexInput.value = presets.value;
+    if (!stringInput.value) {
+      stringInput.value = sampleStrings[presets.value] || 'Nf3';
+    }
+    evaluate();
+  });
+
+  evaluate();
+</script>

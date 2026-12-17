@@ -1,0 +1,167 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  estimateReadingTime,
+  formatDate,
+  formatISODate,
+  sortPostsByDate,
+} from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = sortPostsByDate(await getCollection('posts'));
+  return posts.map((post, index) => ({
+    params: { id: post.id },
+    props: {
+      post,
+      newerPost: index > 0 ? posts[index - 1] : null,
+      olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+    },
+  }));
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const { Content } = await render(post);
+const readingTime = estimateReadingTime(post.body);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  ogType="article"
+>
+  <article class="article-shell">
+    <div class="container">
+      <div class="reading-container">
+        <a href="/" class="breadcrumb">← Back to Thinking I.T.</a>
+
+        <header class="article-header">
+          <div class="post-card-meta">
+            <time datetime={formatISODate(post.data.pubDate)}>
+              {formatDate(post.data.pubDate)}
+            </time>
+            <span aria-hidden="true">·</span>
+            <span>{readingTime}</span>
+            {
+              post.data.category && (
+                <span class="category-badge">{post.data.category}</span>
+              )
+            }
+          </div>
+
+          <h1 class="article-title">{post.data.title}</h1>
+
+          {
+            post.data.subtitle && (
+              <p class="article-subtitle">{post.data.subtitle}</p>
+            )
+          }
+
+          {
+            post.data.tags.length > 0 && (
+              <div class="tag-row">
+                {post.data.tags.map((tag) => (
+                  <span class="tag">#{tag}</span>
+                ))}
+              </div>
+            )
+          }
+
+          {
+            (post.data.docsUrl || post.data.repoUrl) && (
+              <div class="article-callout-bar">
+                {post.data.docsUrl && (
+                  <a
+                    href={post.data.docsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-primary"
+                  >
+                    {post.data.docsLabel || 'Read Documentation'} ↗
+                  </a>
+                )}
+                {post.data.repoUrl && (
+                  <a
+                    href={post.data.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn"
+                  >
+                    View on GitHub ↗
+                  </a>
+                )}
+              </div>
+            )
+          }
+        </header>
+
+        {
+          post.data.legacyNote && (
+            <aside class="legacy-banner">{post.data.legacyNote}</aside>
+          )
+        }
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          (olderPost || newerPost) && (
+            <nav class="post-nav" aria-label="Adjacent posts">
+              {olderPost ? (
+                <a href={`/posts/${olderPost.id}/`} class="post-nav-card">
+                  <span class="post-nav-label">← Previous</span>
+                  <span class="post-nav-title">{olderPost.data.title}</span>
+                </a>
+              ) : (
+                <div />
+              )}
+
+              {newerPost ? (
+                <a
+                  href={`/posts/${newerPost.id}/`}
+                  class="post-nav-card post-nav-next"
+                >
+                  <span class="post-nav-label">Next →</span>
+                  <span class="post-nav-title">{newerPost.data.title}</span>
+                </a>
+              ) : (
+                <div />
+              )}
+            </nav>
+          )
+        }
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll('.prose pre').forEach((pre) => {
+    const parent = pre.parentElement;
+    if (!parent || parent.classList.contains('code-block-wrap')) return;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block-wrap';
+    parent.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-code-btn';
+    button.textContent = 'Copy';
+    button.setAttribute('aria-label', 'Copy code to clipboard');
+    button.addEventListener('click', async () => {
+      const code = pre.querySelector('code')?.textContent || pre.textContent || '';
+      try {
+        await navigator.clipboard.writeText(code);
+        button.textContent = 'Copied';
+        setTimeout(() => {
+          button.textContent = 'Copy';
+        }, 1600);
+      } catch {
+        button.textContent = 'Error';
+      }
+    });
+    wrapper.appendChild(button);
+  });
+</script>

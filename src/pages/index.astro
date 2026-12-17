@@ -1,0 +1,118 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { PROJECTS, SITE } from '../data/site';
+import { sortPostsByDate } from '../utils/posts';
+
+const posts = sortPostsByDate(await getCollection('posts'));
+const featuredProjects = PROJECTS.filter((p) => p.featured);
+---
+
+<BaseLayout>
+  <section class="masthead">
+    <div class="container masthead-grid">
+      <div>
+        <p class="masthead-kicker">Software · Web Engines · Open Source</p>
+        <h1 class="masthead-title">
+          {SITE.title}
+        </h1>
+        <p class="masthead-lead">
+          {SITE.author.bio}
+        </p>
+        <div class="masthead-actions">
+          <a href="#writing" class="btn btn-primary">Latest writing</a>
+          <a
+            href={SITE.author.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn"
+          >
+            GitHub (@{SITE.author.handle}) ↗
+          </a>
+          <a href={`mailto:${SITE.author.email}`} class="btn btn-ghost">
+            Contact
+          </a>
+        </div>
+      </div>
+
+      <div class="author-portrait">
+        <img
+          src={SITE.author.avatar}
+          alt={SITE.author.name}
+          width="112"
+          height="112"
+          loading="eager"
+        />
+        <span class="author-handle">{SITE.author.name}</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="writing" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Latest Writing</h2>
+        <a href="/archive/" class="section-link">
+          Full archive ({posts.length}) →
+        </a>
+      </div>
+
+      <div class="posts-grid">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Selected Projects</h2>
+        <a href="/projects/" class="section-link">
+          All projects &amp; demos →
+        </a>
+      </div>
+
+      <div class="projects-grid">
+        {
+          featuredProjects.map((project) => (
+            <article class="project-card">
+              <div class="project-card-top">
+                <h3 class="project-name">{project.name}</h3>
+                <span class="project-year">{project.year}</span>
+              </div>
+              <p class="project-tagline">{project.tagline}</p>
+              <p class="project-desc">{project.description}</p>
+              <div class="tag-row">
+                {project.stack.map((item) => (
+                  <span class="tag">{item}</span>
+                ))}
+              </div>
+              <div class="project-links">
+                {project.docsUrl && (
+                  <a
+                    href={project.docsUrl}
+                    target={project.docsUrl.startsWith('http') ? '_blank' : undefined}
+                    rel={project.docsUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  >
+                    {project.docsLabel || 'Documentation'} ↗
+                  </a>
+                )}
+                {project.repoUrl && (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="color: var(--ink-secondary);"
+                  >
+                    Source on GitHub ↗
+                  </a>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
