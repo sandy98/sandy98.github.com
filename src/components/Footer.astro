@@ -1,0 +1,22 @@
+---
+import { SITE } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <strong class="font-serif" style="color: var(--ink); font-weight: 600;">
+        {SITE.title}
+      </strong>
+      {' '}· {SITE.author.name} · 2013–{year}
+    </div>
+    <div class="footer-links">
+      <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://oxi.readthedocs.io/en/latest/" target="_blank" rel="noopener noreferrer">Oxi Docs</a>
+      <a href="https://sandy98.github.io/flexmenu" target="_blank" rel="noopener noreferrer">FlexMenu</a>
+      <a href="/rss.xml">RSS</a>
+      <a href={`mailto:${SITE.author.email}`}>Email</a>
+    </div>
+  </div>
+</footer>

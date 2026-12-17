@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LEGACY_DEMOS, PROJECTS } from '../data/site';
+---
+
+<BaseLayout
+  title="Projects & Demos"
+  description="Open-source software, documentation, and interactive browser demos by Domingo Savoretti."
+>
+  <section class="page-intro">
+    <div class="container">
+      <h1 class="page-title">Projects &amp; Demos</h1>
+      <p class="page-desc">
+        Open-source web servers, native Web Components, chess libraries, and
+        interactive playgrounds hosted here and on GitHub.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Open-Source Repositories</h2>
+        <a
+          href="https://github.com/sandy98?tab=repositories"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="section-link"
+        >
+          View all on GitHub ↗
+        </a>
+      </div>
+
+      <div class="projects-grid">
+        {
+          PROJECTS.map((project) => (
+            <article class="project-card">
+              <div class="project-card-top">
+                <h3 class="project-name">{project.name}</h3>
+                <span class="project-year">{project.year}</span>
+              </div>
+              <p class="project-tagline">{project.tagline}</p>
+              <p class="project-desc">{project.description}</p>
+              <div class="tag-row">
+                {project.stack.map((item) => (
+                  <span class="tag">{item}</span>
+                ))}
+              </div>
+              <div class="project-links">
+                {project.docsUrl && (
+                  <a
+                    href={project.docsUrl}
+                    target={project.docsUrl.startsWith('http') ? '_blank' : undefined}
+                    rel={project.docsUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  >
+                    {project.docsLabel || 'Documentation'} ↗
+                  </a>
+                )}
+                {project.demoUrl && (
+                  <a href={project.demoUrl}>{project.demoLabel || 'Live Demo'} →</a>
+                )}
+                {project.repoUrl && (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="color: var(--ink-secondary);"
+                  >
+                    GitHub ↗
+                  </a>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Hosted Demos &amp; Archived Utilities</h2>
+      </div>
+      <div class="demo-list">
+        {
+          LEGACY_DEMOS.map((demo) => (
+            <a href={demo.href} class="demo-item">
+              <div class="demo-item-head">
+                <span class="demo-item-title">{demo.name} →</span>
+                <span class="tag">{demo.tag}</span>
+              </div>
+              <p class="demo-item-desc">{demo.description}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

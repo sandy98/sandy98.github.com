@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page Not Found" description="The requested page could not be found.">
+  <section class="section">
+    <div class="container">
+      <div class="reading-container" style="padding-block: 3rem;">
+        <p class="masthead-kicker">404 · Not Found</p>
+        <h1 class="page-title">This page isn't here anymore.</h1>
+        <p class="page-desc" style="margin-bottom: 1.75rem;">
+          The link may be from an older version of the blog or have a typo. You
+          can head back to the home page, browse the archive, or explore the
+          projects index.
+        </p>
+        <div class="masthead-actions">
+          <a href="/" class="btn btn-primary">Go home</a>
+          <a href="/archive/" class="btn">Browse archive</a>
+          <a href="/projects/" class="btn">Projects &amp; demos</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
