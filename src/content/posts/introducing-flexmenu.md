@@ -2,7 +2,7 @@
 title: "Introducing FlexMenu: Responsive Navigation as Native Web Components"
 subtitle: "A zero-dependency menu library that adapts automatically between desktop and mobile screens."
 description: "Introducing FlexMenu — a native Web Component library for responsive navigation bars, nested dropdowns, and Shadow DOM color theming, with live interactive documentation now published on GitHub Pages."
-pubDate: 2026-12-17T11:00:00Z
+pubDate: 2026-12-15T11:00:00Z
 category: "web-components"
 tags: ["flexmenu", "web-components", "javascript", "shadow-dom", "ui"]
 featured: true
